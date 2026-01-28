@@ -1,0 +1,32 @@
+2026-01-28 11:55:13,652 - train_xgboost - INFO - === Training XGBoost for Rice ===
+2026-01-28 11:55:13,725 - train_xgboost - INFO - Tuning XGBoost hyperparameters...
+2026-01-28 11:55:27,181 - train_xgboost - INFO - Best XGBoost Params: {'subsample': 0.6, 'n_estimators': 500, 'max_depth': 5, 'learning_rate': 0.05, 'gamma': 0, 'colsample_bytree': 0.7}
+2026-01-28 11:55:27,182 - train_xgboost - INFO - --- Run Seed: 42 ---
+2026-01-28 11:55:29,536 - train_xgboost - INFO - XGBoost Seed 42 Results: {'RMSE': np.float64(1579.4431996229373), 'MAE': 1350.2324707555333, 'MAPE': 0.4461429918834291}
+2026-01-28 11:55:29,599 - train_xgboost - INFO - Saved model to D:\project\final_year_project\ML\training\../models/price_prediction\Rice_xgboost.json
+2026-01-28 11:55:29,602 - train_xgboost - INFO - Feature Importances Head: [0.0033721  0.00427567 0.00442607 0.0108631  0.00580292 0.00715036
+ 0.0142644  0.00535586 0.00760854 0.01170131]
+2026-01-28 11:55:29,603 - train_xgboost - INFO - === Training XGBoost for Wheat ===
+2026-01-28 11:55:29,619 - train_xgboost - INFO - Tuning XGBoost hyperparameters...
+2026-01-28 11:55:42,930 - train_xgboost - INFO - Best XGBoost Params: {'subsample': 0.6, 'n_estimators': 500, 'max_depth': 5, 'learning_rate': 0.05, 'gamma': 0, 'colsample_bytree': 0.7}
+2026-01-28 11:55:42,931 - train_xgboost - INFO - --- Run Seed: 42 ---
+2026-01-28 11:55:45,700 - train_xgboost - INFO - XGBoost Seed 42 Results: {'RMSE': np.float64(1518.7643784861), 'MAE': 1260.9469958595853, 'MAPE': 0.2519013865025777}
+2026-01-28 11:55:45,762 - train_xgboost - INFO - Saved model to D:\project\final_year_project\ML\training\../models/price_prediction\Wheat_xgboost.json
+2026-01-28 11:55:45,764 - train_xgboost - INFO - Feature Importances Head: [0.006434   0.00396345 0.00624011 0.00803203 0.00565403 0.0051634
+ 0.01583081 0.00713369 0.00821874 0.01241515]
+2026-01-28 11:55:45,765 - train_xgboost - INFO - === Training XGBoost for Cotton ===
+2026-01-28 11:55:45,780 - train_xgboost - INFO - Tuning XGBoost hyperparameters...
+2026-01-28 11:55:58,806 - train_xgboost - INFO - Best XGBoost Params: {'subsample': 0.6, 'n_estimators': 500, 'max_depth': 5, 'learning_rate': 0.05, 'gamma': 0, 'colsample_bytree': 0.7}
+2026-01-28 11:55:58,808 - train_xgboost - INFO - --- Run Seed: 42 ---
+2026-01-28 11:56:01,442 - train_xgboost - INFO - XGBoost Seed 42 Results: {'RMSE': np.float64(891.864145312998), 'MAE': 705.443742620878, 'MAPE': 0.2598172248171858}
+2026-01-28 11:56:01,500 - train_xgboost - INFO - Saved model to D:\project\final_year_project\ML\training\../models/price_prediction\Cotton_xgboost.json
+2026-01-28 11:56:01,502 - train_xgboost - INFO - Feature Importances Head: [0.00762102 0.00352942 0.00395857 0.00586719 0.00503587 0.00559388
+ 0.02298454 0.00621652 0.00602677 0.04930873]
+2026-01-28 11:56:01,503 - train_xgboost - INFO - === Training XGBoost for Maize ===
+2026-01-28 11:56:01,519 - train_xgboost - INFO - Tuning XGBoost hyperparameters...
+2026-01-28 11:56:11,160 - train_xgboost - INFO - Best XGBoost Params: {'subsample': 0.6, 'n_estimators': 500, 'max_depth': 5, 'learning_rate': 0.05, 'gamma': 0, 'colsample_bytree': 0.7}
+2026-01-28 11:56:11,161 - train_xgboost - INFO - --- Run Seed: 42 ---
+2026-01-28 11:56:13,961 - train_xgboost - INFO - XGBoost Seed 42 Results: {'RMSE': np.float64(919.5754131797647), 'MAE': 788.6111940506494, 'MAPE': 0.2946593414958109}
+2026-01-28 11:56:14,040 - train_xgboost - INFO - Saved model to D:\project\final_year_project\ML\training\../models/price_prediction\Maize_xgboost.json
+2026-01-28 11:56:14,042 - train_xgboost - INFO - Feature Importances Head: [0.00297978 0.00402991 0.00375665 0.00803593 0.0056374  0.00674845
+ 0.01879373 0.00670845 0.00547634 0.00982274]

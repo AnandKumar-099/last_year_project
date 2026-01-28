@@ -39,8 +39,8 @@ def train_risk_model():
     print("Model Accuracy:", accuracy_score(y_test, y_pred))
     
     # Save model
-    joblib.dump(clf, 'ml/models/risk_model.pkl')
-    print("Saved ml/models/risk_model.pkl")
+    joblib.dump(clf, 'ml/models/risk_prediction/risk_model.pkl')
+    print("Saved ml/models/risk_prediction/risk_model.pkl")
 
 if __name__ == "__main__":
     train_risk_model()

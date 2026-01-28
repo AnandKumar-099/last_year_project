@@ -66,6 +66,16 @@ const orderSchema = new mongoose.Schema(
             trim: true,
             maxlength: [500, 'Notes cannot exceed 500 characters'],
         },
+        // Risk Analysis
+        riskScore: {
+            type: Number,
+            default: null
+        },
+        riskLevel: {
+            type: String,
+            enum: ['LOW', 'MEDIUM', 'HIGH', 'UNKNOWN'],
+            default: 'UNKNOWN'
+        },
         farmerNotes: {
             type: String,
             trim: true,

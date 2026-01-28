@@ -1,0 +1,12 @@
+2026-01-27 21:38:39,657 - price_prediction - INFO - === Starting Experiments for Rice ===
+2026-01-27 21:38:39,762 - price_prediction - INFO - Tuning XGBoost hyperparameters...
+2026-01-27 21:39:08,807 - price_prediction - INFO - Best XGBoost Params: {'subsample': 1.0, 'n_estimators': 200, 'max_depth': 3, 'learning_rate': 0.05, 'colsample_bytree': 0.8}
+2026-01-27 21:39:08,808 - price_prediction - INFO - --- Run Seed: 42 ---
+2026-01-27 21:50:45,525 - price_prediction - INFO - ARIMA Results: {'RMSE': np.float64(1714.169064106988), 'MAE': 1461.5873001856733, 'MAPE': 0.45664116533671073}
+2026-01-27 21:51:27,209 - price_prediction - INFO - LSTM Results: {'RMSE': np.float64(1470.8781879509388), 'MAE': 1255.46642361705, 'MAPE': 0.3956768332570279}
+2026-01-27 21:51:27,938 - price_prediction - INFO - XGBoost Results: {'RMSE': np.float64(1547.6223065593065), 'MAE': 1325.1057286241364, 'MAPE': 0.43872233887126216}
+2026-01-27 21:51:27,965 - price_prediction - INFO - --- Run Seed: 101 ---
+2026-01-27 21:59:13,880 - price_prediction - INFO - ARIMA Results: {'RMSE': np.float64(1714.169064106988), 'MAE': 1461.5873001856733, 'MAPE': 0.45664116533671073}
+2026-01-27 21:59:57,360 - price_prediction - INFO - LSTM Results: {'RMSE': np.float64(1473.1935646084853), 'MAE': 1265.110975329163, 'MAPE': 0.4011503289752001}
+2026-01-27 21:59:58,168 - price_prediction - INFO - XGBoost Results: {'RMSE': np.float64(1547.6223065593065), 'MAE': 1325.1057286241364, 'MAPE': 0.43872233887126216}
+2026-01-27 21:59:58,178 - price_prediction - INFO - --- Run Seed: 202 ---

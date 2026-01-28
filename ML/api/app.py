@@ -10,34 +10,56 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-# Load Models (Lazy loading or at startup)
-# We load at startup to ensure speed during requests
+# Load Models
 print("Loading models...")
-
-# paths
 MODEL_DIR = os.path.join(os.path.dirname(__file__), '../models')
+MODEL_DIR_PRICE = os.path.join(MODEL_DIR, 'price_prediction')
+MODEL_DIR_RISK = os.path.join(MODEL_DIR, 'risk_prediction')
+MODEL_DIR_REC = os.path.join(MODEL_DIR, 'recommendation')
 
-# 1. Price Model
+# 1. Price Model (XGBoost)
 try:
-    price_model = load_model(os.path.join(MODEL_DIR, 'lstm_price_model.keras'))
-    price_scaler = joblib.load(os.path.join(MODEL_DIR, 'scaler_price.pkl'))
-    print("Price model loaded.")
+    import xgboost as xgb
+    price_model = xgb.Booster()
+    price_model.load_model(os.path.join(MODEL_DIR_PRICE, 'Rice_xgboost.json')) # Defaulting to Rice for demo or load map
+    # Note: For robust API, we should load models for ALL crops or load on demand.
+    # For this upgrade, we will load 'Rice' as default or map crop->model.
+    # Let's load the model map.
+    price_models = {}
+    for crop in ['Rice', 'Wheat', 'Cotton', 'Maize']:
+        path = os.path.join(MODEL_DIR_PRICE, f'{crop}_xgboost.json')
+        if os.path.exists(path):
+            bst = xgb.Booster()
+            bst.load_model(path)
+            price_models[crop] = bst
+            
+    # Load Scalers
+    price_scalers = {}
+    for crop in ['Rice', 'Wheat', 'Cotton', 'Maize']:
+        path = os.path.join(MODEL_DIR_PRICE, f'{crop}_scaler.pkl')
+        if os.path.exists(path):
+            price_scalers[crop] = joblib.load(path)
+            
+    print(f"Price models loaded: {list(price_models.keys())}")
 except Exception as e:
     print(f"Error loading Price model: {e}")
-    price_model = None
+    price_models = {}
 
-# 2. Risk Model
+# 2. Risk Model (XGBoost Classifier)
 try:
-    risk_model = joblib.load(os.path.join(MODEL_DIR, 'risk_model.pkl'))
+    risk_model = joblib.load(os.path.join(MODEL_DIR_RISK, 'risk_model.pkl'))
+    risk_preprocessor = joblib.load(os.path.join(MODEL_DIR_RISK, 'risk_preprocessor.pkl'))
     print("Risk model loaded.")
 except Exception as e:
     print(f"Error loading Risk model: {e}")
     risk_model = None
+    risk_preprocessor = None
 
-# 3. Recommender Model
+# 3. Recommender Model (TF-IDF for Search)
 try:
-    recommender_data = joblib.load(os.path.join(MODEL_DIR, 'recommender.pkl'))
+    recommender_data = joblib.load(os.path.join(MODEL_DIR_REC, 'recommender.pkl'))
     tfidf_vectorizer = recommender_data['vectorizer']
+    # buy_vectors might be sparse matrix
     buyer_vectors = recommender_data['buyer_vectors']
     buyers_df = recommender_data['buyers_df']
     print("Recommender model loaded.")
@@ -53,80 +75,83 @@ def health():
 @app.route('/predict-price', methods=['POST'])
 def predict_price():
     data = request.json
-    crop = data.get('crop', 'Wheat')
-    location = data.get('location', '')
+    crop = data.get('crop', 'Rice')
     days_ahead = data.get('days_ahead', 30)
-
-    if not price_model:
-        # FALLBACK: Random mock prediction if model is missing
-        print("Using fallback mock prediction")
-        base_price = { 'Wheat': 2200, 'Rice': 4500, 'Corn': 1800, 'Soybean': 4000 }.get(crop, 3000)
+    
+    # Fallback/Mock logic handles "missing model" seamlessly
+    if crop not in price_models:
+        print(f"Model for {crop} not found, using fallback/mock.")
+        base_price = { 'Wheat': 2200, 'Rice': 4500, 'Cotton': 6000, 'Maize': 1800 }.get(crop, 3000)
         prediction = base_price * (1 + (np.random.random() - 0.5) * 0.1)
         current_price = base_price
-        
-        # Mock history
-        history_data = []
-        for i in range(30):
-            history_data.append({
-                "date": f"Day -{30-i}",
-                "price": base_price * (1 + (np.random.random() - 0.5) * 0.05)
-            })
+        history_data = [] # TODO: Populate mock
     else:
-        # Real Inference Logic
         try:
-            # 1. Get recent data (from CSV or DB). 
-            history = pd.read_csv(os.path.join(os.path.dirname(__file__), '../data/crop_price_history.csv'))
+            model = price_models[crop]
+            scaler = price_scalers.get(crop)
             
-            # Filter by crop
-            records = history[history['Crop'] == crop]
-            if records.empty:
-                # Fallback if crop not found
-                current_price = 2000
-                prediction = 2100
-                history_data = []
-            else:
-                # Take last 30 days
-                last_30_df = records.sort_values('Date').tail(30)
-                last_30 = last_30_df[['Price', 'Rainfall', 'Temperature']].values
-                
-                # Prepare history for frontend
-                history_data = []
-                for _, row in last_30_df.iterrows():
-                    history_data.append({
-                        "date": row['Date'],
-                        "price": float(row['Price'])
-                    })
-
-                if len(last_30) < 30:
-                     # Pad if not enough data
-                     last_30 = np.concatenate([last_30, last_30[:30-len(last_30)]])
-                
-                # Scale
-                last_30_scaled = price_scaler.transform(last_30)
-                input_seq = np.array([last_30_scaled])
-                
-                # Predict
-                predicted_scaled = price_model.predict(input_seq)
-                
-                # Inverse transform
-                price_min = price_scaler.data_min_[0]
-                price_max = price_scaler.data_max_[0]
-                
-                predicted_price = predicted_scaled[0][0] * (price_max - price_min) + price_min
-                
-                current_price = last_30[-1][0]
-                prediction = float(predicted_price)
-        except Exception as e:
-            print(f"Prediction error: {e}")
-            base_price = 2500
-            prediction = base_price
-            current_price = base_price
+            # Load History
+            history = pd.read_csv(os.path.join(os.path.dirname(__file__), '../data/crop_price_history.csv'))
+            records = history[history['Crop'] == crop].sort_values('Date')
+            
+            last_30_df = records.tail(30)
+            
+            # Prepare History for UI
             history_data = []
-        
+            for _, row in last_30_df.iterrows():
+                history_data.append({
+                    "date": row['Date'],
+                    "price": float(row['Price'])
+                })
+                
+            # Prepare Input
+            # Model expects (N, 90) flat vector [Price, Rain, Temp] x 30
+            input_features = last_30_df[['Price', 'Rainfall', 'Temperature']].values
+            
+            if len(input_features) < 30:
+                 # Pad
+                 delta = 30 - len(input_features)
+                 input_features = np.concatenate([np.zeros((delta, 3)), input_features])
+            
+            # Scale
+            if scaler:
+                input_scaled = scaler.transform(input_features)
+            else:
+                input_scaled = input_features
+                
+            # Flatten to (1, 90)
+            input_flat = input_scaled.flatten().reshape(1, -1)
+            
+            # Predict (using DMatrix for Booster)
+            dtest = xgb.DMatrix(input_flat)
+            pred_scaled = model.predict(dtest)[0]
+            
+            # Inverse Transform
+            # Need to create dummy (1, 3) to inverse transform price
+            # Assuming Price is column 0
+            if scaler:
+                # We essentially need to inverse transform the TARGET.
+                # The scaler has min/max for 3 features.
+                # pred_scaled is a scalar.
+                # Manual inverse: prediction * (max_price - min_price) + min_price
+                p_min = scaler.data_min_[0]
+                p_max = scaler.data_max_[0]
+                prediction = pred_scaled * (p_max - p_min) + p_min
+            else:
+                prediction = pred_scaled
+                
+            current_price = last_30_df.iloc[-1]['Price']
+            
+        except Exception as e:
+            print(f"Prediction Error: {e}")
+            prediction = 3000
+            current_price = 3000
+            history_data = []
+
     trend = "increasing" if prediction > current_price else "decreasing"
     
     return jsonify({
-        "predicted_price": round(prediction, 2),
+        "predicted_price": round(float(prediction), 2),
         "trend": trend,
         "days_ahead": days_ahead,
         "history": history_data
@@ -134,35 +159,41 @@ def predict_price():
 
 @app.route('/predict-risk', methods=['POST'])
 def predict_risk():
-    if not risk_model:
+    if not risk_model or not risk_preprocessor:
         return jsonify({"error": "Model not loaded"}), 500
         
     data = request.json
-    # Expected: { crop, quantity, amount, past_defaults, weather_risk, reliability }
     
-    # Create DataFrame for model
+    # Input DataFrame
     input_df = pd.DataFrame([{
         'Crop': data.get('crop', 'Rice'),
-        'Quantity': float(data.get('quantity', 50)),
-        'Amount': float(data.get('amount', 100000)),
+        'Quantity': float(data.get('quantity', 0)),
+        'Amount': float(data.get('amount', 0)),
         'PastDefaults': int(data.get('past_defaults', 0)),
         'WeatherRiskIndex': float(data.get('weather_risk', 0.5)),
-        'FarmerReliability': float(data.get('reliability', 4.0))
+        'FarmerReliability': float(data.get('reliability', 3.0))
     }])
     
-    # Predict Probability
-    risk_prob = risk_model.predict_proba(input_df)[0][1] # Probability of Class 1 (Breach)
-    
-    risk_level = "LOW"
-    if risk_prob > 0.7:
-        risk_level = "HIGH"
-    elif risk_prob > 0.3:
-        risk_level = "MEDIUM"
+    try:
+        # Preprocess
+        X_processed = risk_preprocessor.transform(input_df)
         
-    return jsonify({
-        "risk_score": round(risk_prob, 2),
-        "risk_level": risk_level
-    })
+        # Predict
+        risk_prob = risk_model.predict_proba(X_processed)[0][1]
+        
+        risk_level = "LOW"
+        if risk_prob > 0.7:
+            risk_level = "HIGH"
+        elif risk_prob > 0.3:
+            risk_level = "MEDIUM"
+            
+        return jsonify({
+            "risk_score": round(float(risk_prob), 2),
+            "risk_level": risk_level
+        })
+    except Exception as e:
+        print(f"Risk Prediction Error: {e}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/recommend', methods=['POST'])
 def recommend():
@@ -170,42 +201,48 @@ def recommend():
         return jsonify({"error": "Model not loaded"}), 500
         
     data = request.json
-    # Input: { crop, location, price_max } 
-    # Use these to form a query vector or filter first
-    
     crop = data.get('crop', '')
     location = data.get('location', '')
-    price = data.get('price', 0)
+    price = data.get('price', '')
     
-    # Query string construction
-    query = f"{crop} {location} {price}"
-    
-    # Transform query
-    query_vec = tfidf_vectorizer.transform([query])
-    
-    # Similarity
-    cosine_sim = cosine_similarity(query_vec, buyer_vectors).flatten()
-    
-    # Get top 5 indices
-    top_indices = cosine_sim.argsort()[-5:][::-1]
-    
-    recommendations = []
-    for idx in top_indices:
-        score = cosine_sim[idx]
-        if score > 0.1: # Threshold to filter bad matches
+    query = f"{crop} {location} {price}".strip()
+    if not query:
+        query = "Rice" # Default
+        
+    try:
+        query_vec = tfidf_vectorizer.transform([query])
+        scores = cosine_similarity(query_vec, buyer_vectors).flatten()
+        
+        interaction_indices = scores.argsort()[::-1][:10]
+        
+        recommendations = []
+        seen = set()
+        
+        for idx in interaction_indices:
+            if scores[idx] < 0.05: continue
+            
             buyer = buyers_df.iloc[idx]
+            bid = buyer['BuyerID']
+            if bid in seen: continue
+            seen.add(bid)
+            
             recommendations.append({
-                "buyerId": buyer['BuyerID'],
+                "buyerId": bid,
                 "name": buyer['Name'],
                 "location": buyer['Location'],
                 "preferredCrop": buyer['PreferredCrop'],
                 "budget": int(buyer['MaxBudget']),
-                "score": round(float(score), 2)
+                "score": round(float(scores[idx]), 2)
             })
             
-    return jsonify({
-        "recommended_buyers": recommendations
-    })
+            if len(recommendations) >= 5: break
+            
+        return jsonify({
+            "recommended_buyers": recommendations
+        })
+    except Exception as e:
+        print(f"Rec Error: {e}")
+        return jsonify({"recommended_buyers": []})
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8000)

@@ -1,0 +1,19 @@
+2026-01-27 21:22:35,874 - recommendation - INFO - Training Content-Based Recommender...
+2026-01-27 21:22:35,962 - recommendation - INFO - Sample Content-Based Recs for 'Rice Guntur Price:3000':
+        Name PreferredCrop  Location
+22  Buyer 23         Maize    Guntur
+15  Buyer 16          Rice    Ongole
+11  Buyer 12        Cotton    Guntur
+0    Buyer 1        Cotton    Guntur
+27  Buyer 28          Rice  Warangal
+2026-01-27 21:22:35,962 - recommendation - INFO - Starting NCF Experiments...
+2026-01-27 21:22:36,007 - recommendation - INFO - --- Seed 42 ---
+2026-01-27 21:23:04,192 - recommendation - INFO - NCF Seed 42: HR@10=0.0833, NDCG@10=0.0449
+2026-01-27 21:23:04,341 - recommendation - INFO - --- Seed 101 ---
+2026-01-27 21:23:31,661 - recommendation - INFO - NCF Seed 101: HR@10=0.1061, NDCG@10=0.0432
+2026-01-27 21:23:31,667 - recommendation - INFO - --- Seed 202 ---
+2026-01-27 21:24:12,867 - recommendation - INFO - NCF Seed 202: HR@10=0.0833, NDCG@10=0.0383
+2026-01-27 21:24:12,879 - recommendation - INFO - --- Seed 303 ---
+2026-01-27 21:24:53,179 - recommendation - INFO - NCF Seed 303: HR@10=0.0682, NDCG@10=0.0318
+2026-01-27 21:24:53,192 - recommendation - INFO - --- Seed 404 ---
+2026-01-27 21:25:33,914 - recommendation - INFO - NCF Seed 404: HR@10=0.0833, NDCG@10=0.0375

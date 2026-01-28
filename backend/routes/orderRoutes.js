@@ -10,6 +10,7 @@ import {
     cancelOrder,
     updatePaymentStatus,
 } from '../controllers/orderController.js';
+import { analyzeOrderRisk } from '../controllers/riskController.js';
 import { verifyToken, authorize } from '../middleware/auth.js';
 import { createOrderValidation, mongoIdValidation, validate } from '../middleware/validation.js';
 
@@ -104,6 +105,19 @@ router.patch(
     mongoIdValidation,
     validate,
     cancelOrder
+);
+
+/**
+ * @route   POST /api/orders/:id/analyze-risk
+ * @desc    Analyze risk for agreement
+ * @access  Private (Buyer or Farmer)
+ */
+router.post(
+    '/:id/analyze-risk',
+    verifyToken,
+    mongoIdValidation,
+    validate,
+    analyzeOrderRisk
 );
 
 /**

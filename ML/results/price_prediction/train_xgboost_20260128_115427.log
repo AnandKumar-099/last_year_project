@@ -1,0 +1,10 @@
+2026-01-28 11:54:27,955 - train_xgboost - INFO - === Training XGBoost for Rice ===
+2026-01-28 11:54:28,029 - train_xgboost - INFO - Tuning XGBoost hyperparameters...
+2026-01-28 11:54:46,529 - train_xgboost - INFO - Best XGBoost Params: {'subsample': 0.8, 'n_estimators': 300, 'max_depth': 3, 'learning_rate': 0.05, 'gamma': 0.1, 'colsample_bytree': 0.6}
+2026-01-28 11:54:46,529 - train_xgboost - INFO - --- Run Seed: 42 ---
+2026-01-28 11:54:47,138 - train_xgboost - INFO - XGBoost Seed 42 Results: {'RMSE': np.float64(1544.9563035372144), 'MAE': 1319.001171079654, 'MAPE': 0.43848509233578714}
+2026-01-28 11:54:47,158 - train_xgboost - INFO - Saved model to D:\project\final_year_project\ML\training\../models/price_prediction\Rice_xgboost.json
+2026-01-28 11:54:47,161 - train_xgboost - INFO - Feature Importances Head: [0.01191289 0.00846104 0.0066605  0.01174009 0.00962332 0.00759709
+ 0.01479193 0.00796988 0.00771834 0.01399657]
+2026-01-28 11:54:47,161 - train_xgboost - INFO - === Training XGBoost for Wheat ===
+2026-01-28 11:54:47,173 - train_xgboost - INFO - Tuning XGBoost hyperparameters...

@@ -31,7 +31,37 @@ const PriceForecastPage: React.FC = () => {
     fetchForecast();
   }, [crop]);
 
-  const chartData = forecast ? [...priceData, { date: 'Forecast', price: forecast }] : priceData;
+  // Transform data to support connected lines with different colors/styles
+  const chartData = React.useMemo(() => {
+    if (!forecast || priceData.length === 0) return priceData;
+
+    // History points have 'price' but no 'forecastPrice'
+    const historyPoints = priceData.map(d => ({ ...d, historyPrice: d.price }));
+
+    // Connection point (last history point) has both to ensure continuity
+    const lastPoint = historyPoints[historyPoints.length - 1];
+
+    // Forecast point
+    const forecastPoint = { date: 'Forecast', forecastPrice: forecast, historyPrice: null }; // or undefined
+
+    // We need an overlapping point to connect the lines? 
+    // Recharts connects points if they share the key.
+    // To connect Blue Line (History) to Green Line (Forecast), they must meet.
+    // Let's add a point that has BOTH keys at the transition.
+    const transitionPoint = { ...lastPoint, forecastPrice: lastPoint.historyPrice };
+
+    // Actually, simpler: 
+    // Line 1: dataKey="price" (History) -> Paints up to last point.
+    // Line 2: dataKey="forecast" (Forecast) -> Paints from last point to forecast.
+
+    const formattedData = [
+      ...priceData.slice(0, -1).map(d => ({ date: d.date, price: d.price })),
+      { date: lastPoint.date, price: lastPoint.price, forecast: lastPoint.price }, // Transition
+      { date: 'Forecast', forecast: forecast }
+    ];
+    return formattedData;
+  }, [priceData, forecast]);
+
   const tickColor = theme === 'dark' ? '#A0AEC0' : '#4A5568';
 
   return (
@@ -72,19 +102,21 @@ const PriceForecastPage: React.FC = () => {
                     data={chartData}
                     margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#4A5568' : '#E2E8F0'}/>
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#4A5568' : '#E2E8F0'} />
                     <XAxis dataKey="date" tick={{ fill: tickColor }} />
                     <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fill: tickColor }} />
-                    <Tooltip 
-                        contentStyle={{ 
-                            backgroundColor: theme === 'dark' ? '#2D3748' : '#FFFFFF',
-                            borderColor: theme === 'dark' ? '#4A5568' : '#E2E8F0'
-                        }}
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: theme === 'dark' ? '#2D3748' : '#FFFFFF',
+                        borderColor: theme === 'dark' ? '#4A5568' : '#E2E8F0'
+                      }}
                     />
-                    <Legend wrapperStyle={{ color: tickColor }}/>
-                    <Line type="monotone" dataKey="price" stroke="#8884d8" strokeWidth={2} name="Historical Price" />
+                    <Legend wrapperStyle={{ color: tickColor }} />
+                    {/* History Line */}
+                    <Line type="monotone" dataKey="price" stroke="#8884d8" strokeWidth={2} name="Historical Price" activeDot={{ r: 8 }} />
+                    {/* Forecast Line */}
                     {forecast && (
-                       <Line type="monotone" dataKey="price" stroke="#82ca9d" strokeDasharray="5 5" name="Forecasted Price" />
+                      <Line type="monotone" dataKey="forecast" stroke="#82ca9d" strokeWidth={2} strokeDasharray="5 5" name="Forecasted Price" />
                     )}
                   </LineChart>
                 </ResponsiveContainer>

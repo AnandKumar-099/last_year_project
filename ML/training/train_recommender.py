@@ -31,8 +31,8 @@ def train_recommender():
         'buyers_df': buyers
     }
     
-    joblib.dump(model_data, 'ml/models/recommender.pkl')
-    print("Saved ml/models/recommender.pkl")
+    joblib.dump(model_data, 'ml/models/recommendation/recommender.pkl')
+    print("Saved ml/models/recommendation/recommender.pkl")
 
 if __name__ == "__main__":
     train_recommender()

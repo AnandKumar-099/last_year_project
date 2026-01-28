@@ -1,86 +1,94 @@
-import pandas as pd
-import numpy as np
-from sklearn.preprocessing import MinMaxScaler
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import LSTM, Dense
-from tensorflow.keras.models import save_model
-import joblib
+import sys
 import os
+import numpy as np
+import pandas as pd
+import joblib
 
-# Create models directory if not exists
-os.makedirs('ml/models', exist_ok=True)
+# Add parent directory to path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from utils import set_seed, get_logger, ExperimentLogger
+from price_prediction.data_loader import CropPriceDataLoader
+from price_prediction.models import LSTMPredictor
 
-def create_sequences(data, seq_length):
-    X, y = [], []
-    for i in range(len(data) - seq_length):
-        X.append(data[i:i+seq_length])
-        y.append(data[i+seq_length, 0]) # Predict Price (index 0)
-    return np.array(X), np.array(y)
+# Configuration
+CROPS = ['Rice', 'Wheat', 'Cotton', 'Maize']
+SEEDS = [42, 101, 202, 303, 404]
+DATA_PATH = os.path.join(os.path.dirname(__file__), '../data/crop_price_history.csv')
+RESULTS_DIR = os.path.join(os.path.dirname(__file__), '../results/price_prediction')
+MODEL_DIR = os.path.join(os.path.dirname(__file__), '../models/price_prediction')
 
-def train_lstm_model():
-    print("Loading crop price data...")
-    df = pd.read_csv('ml/data/crop_price_history.csv')
-    
-    # Simple model per crop could be complex, for this demo we'll train a generic model 
-    # or one specific valid crop for demonstration if diverse.
-    # To keep it "REAL", let's train a model for 'Rice' as a primary example or generally.
-    # A single model for all crops with One-Hot encoding is better for a general API.
-    # However, LSTM needs time series. Let's stick to predicting one crop or using Crop as feature.
-    # For simplicity and robustness in this constraint: We will train on 'Rice' for demo purposes 
-    # or handle the request dynamically. Contract says: "Input: Crop". 
-    # Let's train a model that takes previous prices. 
-    # We will accept: We train ONE model that can handle the patterns, 
-    # but ideally we need separate models or a complex one.
-    # Let's filter for Rice for the high quality demo.
-    
-    # NOTE: In a real expanded scenario, we'd loop and save multiple models or use embeddings.
-    # For this task, we will train a model on the entire dataset treating them as sequences 
-    # but that mixes crops. 
-    # Best approach for the prompt's specific input expectation:
-    # Train a model on "Rice" and use it for the demo, or train a multi-variate including Crop ID.
-    # Let's simple: Filter Rice. (The user wants A working ML)
-    
-    target_crop = 'Rice'
-    print(f"Training LSTM model for {target_crop}...")
-    
-    crop_data = df[df['Crop'] == target_crop].sort_values('Date')
-    
-    # Features: Price, Rainfall, Temperature
-    data = crop_data[['Price', 'Rainfall', 'Temperature']].values
-    
-    scaler = MinMaxScaler()
-    scaled_data = scaler.fit_transform(data)
-    
-    # Save scaler for inference
-    joblib.dump(scaler, 'ml/models/scaler_price.pkl')
-    
-    SEQ_LENGTH = 30
-    X, y = create_sequences(scaled_data, SEQ_LENGTH)
-    
-    if len(X) == 0:
-        print("Not enough data to train!")
-        return
+os.makedirs(RESULTS_DIR, exist_ok=True)
+os.makedirs(MODEL_DIR, exist_ok=True)
 
-    # Split
-    split = int(0.8 * len(X))
-    X_train, X_test = X[:split], X[split:]
-    y_train, y_test = y[:split], y[split:]
+logger = get_logger('train_lstm', log_dir=RESULTS_DIR)
+tracker = ExperimentLogger('metrics_log.csv', results_dir=RESULTS_DIR)
+
+def train_lstm():
+    loader = CropPriceDataLoader(DATA_PATH)
     
-    # Build LSTM
-    model = Sequential([
-        LSTM(50, return_sequences=True, input_shape=(SEQ_LENGTH, 3)),
-        LSTM(50, return_sequences=False),
-        Dense(25),
-        Dense(1)
-    ])
-    
-    model.compile(optimizer='adam', loss='mean_squared_error')
-    
-    model.fit(X_train, y_train, batch_size=16, epochs=10, validation_data=(X_test, y_test))
-    
-    # Save Keras model using proper recommended extension
-    model.save('ml/models/lstm_price_model.keras')
-    print("Saved ml/models/lstm_price_model.keras")
+    for crop in CROPS:
+        logger.info(f"=== Training LSTM for {crop} ===")
+        
+        try:
+            data = loader.get_crop_data(crop)
+        except Exception as e:
+            logger.error(f"Failed to load data for {crop}: {e}")
+            continue
+            
+        X_train, y_train = data['train']['X'], data['train']['y']
+        X_test, y_test = data['test']['X'], data['test']['y']
+        scaler = data['scaler']
+        
+        # Save Scaler (One time per crop)
+        joblib.dump(scaler, os.path.join(MODEL_DIR, f'{crop}_scaler.pkl'))
+
+        for seed in SEEDS:
+            logger.info(f"--- Run Seed: {seed} ---")
+            set_seed(seed)
+            
+            # Initialize and Train
+            lstm = LSTMPredictor(epochs=50, batch_size=32) # Increased epochs for SCI quality
+            lstm.fit(X_train, y_train)
+            
+            # Predict
+            lstm_pred_scaled = lstm.predict(X_test)
+            
+            # Inverse Transform for Evaluation (Real Price)
+            # Create dummy matrix (N, 3) to inverse transform, where dist col 0 is price
+            dummy_test = np.zeros((len(lstm_pred_scaled), 3))
+            dummy_test[:, 0] = lstm_pred_scaled
+            lstm_pred_raw = scaler.inverse_transform(dummy_test)[:, 0]
+            
+            # Ground Truth (Raw)
+            # Alignment: LSTM sequences consume `seq_length` (30) data points. 
+            # If test set has N sequences, it corresponds to raw prices from index 30 to end of test block.
+            # data['test']['raw_price'] is the raw price series corresponding to the test split.
+            # X_test was created from test_features. 
+            # len(X_test) = len(test_features) - seq_length
+            # So targets y_test correspond to indices [seq_length:] of test_features
+            ground_truth_raw = data['test']['raw_price'][30:]
+            
+            # Sanity Check
+            if len(ground_truth_raw) != len(lstm_pred_raw):
+                logger.warning(f"Shape Mismatch! GT: {len(ground_truth_raw)}, Pred: {len(lstm_pred_raw)}")
+                # Truncate to match shortest (should generally match if logic is correct)
+                min_len = min(len(ground_truth_raw), len(lstm_pred_raw))
+                ground_truth_raw = ground_truth_raw[:min_len]
+                lstm_pred_raw = lstm_pred_raw[:min_len]
+
+            # Evaluate
+            metrics = lstm.evaluate(ground_truth_raw, lstm_pred_raw)
+            logger.info(f"LSTM Seed {seed} Results: {metrics}")
+            
+            for k, v in metrics.items():
+                tracker.log_metric(f"{crop}_Experiment", "LSTM", k, v, run_id=seed)
+                
+            # Save Model (Only for first seed to avoid overwrite churn, or best seed?)
+            # Prompt says "Multiple runs with averaged results". 
+            # We save the model from the first seed as a reliable artifact for the API.
+            if seed == SEEDS[0]:
+                lstm.model.save(os.path.join(MODEL_DIR, f'{crop}_lstm.keras'))
+                logger.info(f"Saved model to {MODEL_DIR}/{crop}_lstm.keras")
 
 if __name__ == "__main__":
-    train_lstm_model()
+    train_lstm()

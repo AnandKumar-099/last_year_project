@@ -69,6 +69,18 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+        // Risk Analysis Metrics
+        reliabilityScore: {
+            type: Number,
+            default: 4.5, // 0-5 scale
+            min: 0,
+            max: 5
+        },
+        pastDefaults: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
         // Refresh token for JWT
         refreshToken: {
             type: String,

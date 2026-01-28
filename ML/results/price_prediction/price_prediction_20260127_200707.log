@@ -1,0 +1,5 @@
+2026-01-27 20:07:07,631 - price_prediction - INFO - === Starting Experiments for Rice ===
+2026-01-27 20:07:07,687 - price_prediction - INFO - Tuning XGBoost hyperparameters...
+2026-01-27 20:07:52,296 - price_prediction - INFO - Best XGBoost Params: {'subsample': 1.0, 'n_estimators': 200, 'max_depth': 3, 'learning_rate': 0.05, 'colsample_bytree': 0.8}
+2026-01-27 20:07:52,297 - price_prediction - INFO - --- Run Seed: 42 ---
+2026-01-27 20:12:50,585 - price_prediction - INFO - ARIMA Results: {'RMSE': np.float64(1714.169064106988), 'MAE': 1461.5873001856733, 'MAPE': 0.45664116533671073}

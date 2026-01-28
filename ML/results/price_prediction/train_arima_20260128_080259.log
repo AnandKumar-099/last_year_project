@@ -1,0 +1,16 @@
+2026-01-28 08:02:59,592 - train_arima - INFO - === Training ARIMA for Rice ===
+2026-01-28 08:02:59,658 - train_arima - INFO - --- Run Seed: 42 ---
+2026-01-28 08:02:59,660 - train_arima - INFO - Generating rolling forecast (this may take time)...
+2026-01-28 08:08:34,460 - train_arima - INFO - ARIMA Results: {'RMSE': np.float64(1714.169064106988), 'MAE': 1461.5873001856733, 'MAPE': 0.45664116533671073}
+2026-01-28 08:08:34,470 - train_arima - INFO - === Training ARIMA for Wheat ===
+2026-01-28 08:08:34,487 - train_arima - INFO - --- Run Seed: 42 ---
+2026-01-28 08:08:34,489 - train_arima - INFO - Generating rolling forecast (this may take time)...
+2026-01-28 08:14:55,371 - train_arima - INFO - ARIMA Results: {'RMSE': np.float64(1649.7299091979608), 'MAE': 1372.7546024535802, 'MAPE': 0.26758799039647785}
+2026-01-28 08:14:55,378 - train_arima - INFO - === Training ARIMA for Cotton ===
+2026-01-28 08:14:55,391 - train_arima - INFO - --- Run Seed: 42 ---
+2026-01-28 08:14:55,392 - train_arima - INFO - Generating rolling forecast (this may take time)...
+2026-01-28 08:22:59,710 - train_arima - INFO - ARIMA Results: {'RMSE': np.float64(920.874379300128), 'MAE': 740.9368642673139, 'MAPE': 0.2598383950163068}
+2026-01-28 08:22:59,718 - train_arima - INFO - === Training ARIMA for Maize ===
+2026-01-28 08:22:59,731 - train_arima - INFO - --- Run Seed: 42 ---
+2026-01-28 08:22:59,734 - train_arima - INFO - Generating rolling forecast (this may take time)...
+2026-01-28 08:28:57,563 - train_arima - INFO - ARIMA Results: {'RMSE': np.float64(929.137381308767), 'MAE': 733.3044229645532, 'MAPE': 0.24034144859490097}

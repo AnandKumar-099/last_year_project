@@ -1,0 +1,48 @@
+2026-01-28 08:00:26,583 - train_lstm - INFO - === Training LSTM for Rice ===
+2026-01-28 08:00:26,697 - train_lstm - INFO - --- Run Seed: 42 ---
+2026-01-28 08:01:55,174 - train_lstm - INFO - LSTM Seed 42 Results: {'RMSE': np.float64(1470.5727705319139), 'MAE': 1254.982900476447, 'MAPE': 0.3941600231872128}
+2026-01-28 08:01:55,251 - train_lstm - INFO - Saved model to D:\project\final_year_project\ml\training\../models/price_prediction/Rice_lstm.keras
+2026-01-28 08:01:55,251 - train_lstm - INFO - --- Run Seed: 101 ---
+2026-01-28 08:03:11,180 - train_lstm - INFO - LSTM Seed 101 Results: {'RMSE': np.float64(1466.2800139774547), 'MAE': 1254.3441071088625, 'MAPE': 0.3989250920048517}
+2026-01-28 08:03:11,192 - train_lstm - INFO - --- Run Seed: 202 ---
+2026-01-28 08:04:19,016 - train_lstm - INFO - LSTM Seed 202 Results: {'RMSE': np.float64(1586.3984159304598), 'MAE': 1267.6192387786691, 'MAPE': 0.3846246153553543}
+2026-01-28 08:04:19,021 - train_lstm - INFO - --- Run Seed: 303 ---
+2026-01-28 08:05:26,681 - train_lstm - INFO - LSTM Seed 303 Results: {'RMSE': np.float64(1468.456952874451), 'MAE': 1247.0348320687256, 'MAPE': 0.3857043445590069}
+2026-01-28 08:05:26,690 - train_lstm - INFO - --- Run Seed: 404 ---
+2026-01-28 08:06:27,435 - train_lstm - INFO - LSTM Seed 404 Results: {'RMSE': np.float64(1480.5156710463011), 'MAE': 1248.0151291566565, 'MAPE': 0.37839939178974424}
+2026-01-28 08:06:27,441 - train_lstm - INFO - === Training LSTM for Wheat ===
+2026-01-28 08:06:27,452 - train_lstm - INFO - --- Run Seed: 42 ---
+2026-01-28 08:07:33,071 - train_lstm - INFO - LSTM Seed 42 Results: {'RMSE': np.float64(1451.3947153164154), 'MAE': 1199.577995362482, 'MAPE': 0.2318115318679635}
+2026-01-28 08:07:33,104 - train_lstm - INFO - Saved model to D:\project\final_year_project\ml\training\../models/price_prediction/Wheat_lstm.keras
+2026-01-28 08:07:33,105 - train_lstm - INFO - --- Run Seed: 101 ---
+2026-01-28 08:09:00,156 - train_lstm - INFO - LSTM Seed 101 Results: {'RMSE': np.float64(1429.185378616241), 'MAE': 1197.5371332331176, 'MAPE': 0.23551539979585612}
+2026-01-28 08:09:00,166 - train_lstm - INFO - --- Run Seed: 202 ---
+2026-01-28 08:10:15,139 - train_lstm - INFO - LSTM Seed 202 Results: {'RMSE': np.float64(1448.8348571373142), 'MAE': 1188.0353301528637, 'MAPE': 0.22426656361350342}
+2026-01-28 08:10:15,143 - train_lstm - INFO - --- Run Seed: 303 ---
+2026-01-28 08:11:36,330 - train_lstm - INFO - LSTM Seed 303 Results: {'RMSE': np.float64(1452.9665675276722), 'MAE': 1192.4474555661575, 'MAPE': 0.2243034159433063}
+2026-01-28 08:11:36,335 - train_lstm - INFO - --- Run Seed: 404 ---
+2026-01-28 08:12:53,982 - train_lstm - INFO - LSTM Seed 404 Results: {'RMSE': np.float64(1444.6167619228568), 'MAE': 1198.0368777199103, 'MAPE': 0.23324509741149935}
+2026-01-28 08:12:53,988 - train_lstm - INFO - === Training LSTM for Cotton ===
+2026-01-28 08:12:54,005 - train_lstm - INFO - --- Run Seed: 42 ---
+2026-01-28 08:13:55,514 - train_lstm - INFO - LSTM Seed 42 Results: {'RMSE': np.float64(802.6279980423075), 'MAE': 660.0902111777542, 'MAPE': 0.23050203685926607}
+2026-01-28 08:13:55,552 - train_lstm - INFO - Saved model to D:\project\final_year_project\ml\training\../models/price_prediction/Cotton_lstm.keras
+2026-01-28 08:13:55,552 - train_lstm - INFO - --- Run Seed: 101 ---
+2026-01-28 08:15:02,310 - train_lstm - INFO - LSTM Seed 101 Results: {'RMSE': np.float64(803.2825781354935), 'MAE': 663.0687989200038, 'MAPE': 0.23049344312462292}
+2026-01-28 08:15:02,315 - train_lstm - INFO - --- Run Seed: 202 ---
+2026-01-28 08:16:28,064 - train_lstm - INFO - LSTM Seed 202 Results: {'RMSE': np.float64(941.9809177496285), 'MAE': 764.346663322513, 'MAPE': 0.27772222814223635}
+2026-01-28 08:16:28,076 - train_lstm - INFO - --- Run Seed: 303 ---
+2026-01-28 08:18:23,914 - train_lstm - INFO - LSTM Seed 303 Results: {'RMSE': np.float64(798.7916092442205), 'MAE': 658.6034724986384, 'MAPE': 0.22700912410907081}
+2026-01-28 08:18:23,927 - train_lstm - INFO - --- Run Seed: 404 ---
+2026-01-28 08:20:15,607 - train_lstm - INFO - LSTM Seed 404 Results: {'RMSE': np.float64(866.4799044267885), 'MAE': 678.8213908507744, 'MAPE': 0.2532375108754796}
+2026-01-28 08:20:15,612 - train_lstm - INFO - === Training LSTM for Maize ===
+2026-01-28 08:20:15,624 - train_lstm - INFO - --- Run Seed: 42 ---
+2026-01-28 08:21:44,900 - train_lstm - INFO - LSTM Seed 42 Results: {'RMSE': np.float64(4492.791921329613), 'MAE': 1681.8415134117863, 'MAPE': 0.7339965321130265}
+2026-01-28 08:21:44,940 - train_lstm - INFO - Saved model to D:\project\final_year_project\ml\training\../models/price_prediction/Maize_lstm.keras
+2026-01-28 08:21:44,941 - train_lstm - INFO - --- Run Seed: 101 ---
+2026-01-28 08:22:50,711 - train_lstm - INFO - LSTM Seed 101 Results: {'RMSE': np.float64(1027.4256142598338), 'MAE': 820.3365700452066, 'MAPE': 0.32661887261341044}
+2026-01-28 08:22:50,716 - train_lstm - INFO - --- Run Seed: 202 ---
+2026-01-28 08:24:01,485 - train_lstm - INFO - LSTM Seed 202 Results: {'RMSE': np.float64(900.1303867109792), 'MAE': 746.8050950280044, 'MAPE': 0.28447667118378045}
+2026-01-28 08:24:01,490 - train_lstm - INFO - --- Run Seed: 303 ---
+2026-01-28 08:25:14,227 - train_lstm - INFO - LSTM Seed 303 Results: {'RMSE': np.float64(1090.667374367893), 'MAE': 885.3427932089393, 'MAPE': 0.35973904976666393}
+2026-01-28 08:25:14,234 - train_lstm - INFO - --- Run Seed: 404 ---
+2026-01-28 08:26:13,552 - train_lstm - INFO - LSTM Seed 404 Results: {'RMSE': np.float64(821.925999122104), 'MAE': 655.2040962360275, 'MAPE': 0.2298478136652218}
